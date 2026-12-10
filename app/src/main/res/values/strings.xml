@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Battle Royale India</string>
+    <string name="tagline_subtitle">50-Player Tactical Arena • Shrinking Safe Zone</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_prompt_desc">Sync your Free Coins, 50 unlockable operators, and match history securely across devices.</string>
+    <string name="nav_lobby">Lobby</string>
+    <string name="nav_armory">50 Heroes</string>
+    <string name="nav_career">Career</string>
+    <string name="deploy_battle">DEPLOY TO BATTLE</string>
+    <string name="deploy_subtitle">50 Combatants • Thar Fort Arena</string>
+    <string name="free_coins_label">Free Coins</string>
+    <string name="equipped_operator">Equipped Operator</string>
+    <string name="collect_coin_drop">Collect +10</string>
+    <string name="fire_weapon">FIRE</string>
+    <string name="victory_title">VICTORY ROYALE</string>
+    <string name="eliminated_title">ELIMINATED</string>
+    <string name="return_to_lobby">Return to Lobby</string>
+    <string name="deploy_again">Deploy Again</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="edit_callsign">Edit Callsign</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="unlock">Unlock</string>
+    <string name="equip">Equip</string>
+    <string name="equipped">Equipped</string>
+    <string name="retry">Retry</string>
+</resources>

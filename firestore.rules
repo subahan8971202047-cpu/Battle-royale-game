@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- SCHEMA VALIDATION HELPERS ---
+    function isValidPlayerProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.callsign is string &&
+             data.callsign.size() >= 1 &&
+             data.callsign.size() <= 30 &&
+             data.coins is int &&
+             data.coins >= 0 &&
+             data.coins <= 10000000 &&
+             data.selectedCharacter is int &&
+             data.selectedCharacter >= 0 &&
+             data.selectedCharacter < 50 &&
+             data.unlockedCharacters is list &&
+             data.unlockedCharacters.size() >= 1 &&
+             data.unlockedCharacters.size() <= 50 &&
+             data.unlockedCharacters[0] is int &&
+             data.totalKills is int &&
+             data.totalKills >= 0 &&
+             data.totalKills <= 1000000 &&
+             data.totalMatches is int &&
+             data.totalMatches >= 0 &&
+             data.totalMatches <= 1000000 &&
+             data.wins is int &&
+             data.wins >= 0 &&
+             data.wins <= 1000000 &&
+             data.bestPlacement is int &&
+             data.bestPlacement >= 1 &&
+             data.bestPlacement <= 50 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.characterId is int &&
+             data.characterId >= 0 &&
+             data.characterId < 50 &&
+             data.characterName is string &&
+             data.characterName.size() >= 1 &&
+             data.characterName.size() <= 40 &&
+             data.placement is int &&
+             data.placement >= 1 &&
+             data.placement <= 50 &&
+             data.kills is int &&
+             data.kills >= 0 &&
+             data.kills <= 49 &&
+             data.damageDealt is int &&
+             data.damageDealt >= 0 &&
+             data.damageDealt <= 50000 &&
+             data.coinsEarned is int &&
+             data.coinsEarned >= 0 &&
+             data.coinsEarned <= 10000 &&
+             data.survivalSeconds is int &&
+             data.survivalSeconds >= 0 &&
+             data.survivalSeconds <= 3600 &&
+             data.victory is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    // --- USER PROFILE & PROGRESSION ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'callsign', 'coins', 'selectedCharacter',
+                         'unlockedCharacters', 'totalKills', 'totalMatches',
+                         'wins', 'bestPlacement', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'callsign', 'coins', 'selectedCharacter',
+                         'unlockedCharacters', 'totalKills', 'totalMatches',
+                         'wins', 'bestPlacement', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPlayerProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidPlayerProfile(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'callsign', 'coins', 'selectedCharacter',
+                         'unlockedCharacters', 'totalKills', 'totalMatches',
+                         'wins', 'bestPlacement', 'createdAt', 'updatedAt'
+                       ]) && (
+                         // Action: Update Callsign
+                         incoming().diff(existing()).affectedKeys().hasOnly(['callsign', 'updatedAt']) ||
+                         // Action: Equip Character
+                         incoming().diff(existing()).affectedKeys().hasOnly(['selectedCharacter', 'updatedAt']) ||
+                         // Action: Unlock Character (with optional equip)
+                         incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'unlockedCharacters', 'selectedCharacter', 'updatedAt']) ||
+                         // Action: Record Match Outcome or Collect Coins
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'coins', 'totalKills', 'totalMatches', 'wins', 'bestPlacement', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- USER-SCOPED MATCH HISTORY ---
+      match /matches/{matchId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(matchId) &&
+                         incoming().keys().hasAll([
+                           'characterId', 'characterName', 'placement', 'kills',
+                           'damageDealt', 'coinsEarned', 'survivalSeconds',
+                           'victory', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'characterId', 'characterName', 'placement', 'kills',
+                           'damageDealt', 'coinsEarned', 'survivalSeconds',
+                           'victory', 'createdAt'
+                         ]) &&
+                         isValidMatchRecord(incoming());
+
+        // Match records are immutable terminal history
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Battle Royale India",
+  "description": "50-player Indian battle royale arena game with shrinking safe zone, tactical combat, free coin pickups, 50 unlockable characters, and cloud-synced progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

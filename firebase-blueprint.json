@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Cloud-saved Battle Royale India player progression, Free Coins balance, selected character, 50-character unlock roster, and career battle statistics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the player."
+        },
+        "callsign": {
+          "type": "string",
+          "description": "Player's tactical display name (1 to 30 characters)."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Free Coins earned in battle and coin drops (0 to 10000000)."
+        },
+        "selectedCharacter": {
+          "type": "integer",
+          "description": "Equipped character ID from the 50-character roster (0 to 49)."
+        },
+        "unlockedCharacters": {
+          "type": "array",
+          "description": "Bounded list of unlocked character IDs (1 to 50 integer entries, always starts with 0)."
+        },
+        "totalKills": {
+          "type": "integer",
+          "description": "Lifetime opponent eliminations across all matches."
+        },
+        "totalMatches": {
+          "type": "integer",
+          "description": "Lifetime Battle Royale India matches played."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Lifetime #1 Battle Royale victories."
+        },
+        "bestPlacement": {
+          "type": "integer",
+          "description": "Highest placement achieved out of 50 players (1 to 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "callsign",
+        "coins",
+        "selectedCharacter",
+        "unlockedCharacters",
+        "totalKills",
+        "totalMatches",
+        "wins",
+        "bestPlacement",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable battle log entry for a completed 50-player Battle Royale India match.",
+      "type": "object",
+      "properties": {
+        "characterId": {
+          "type": "integer",
+          "description": "Character ID deployed in the match (0 to 49)."
+        },
+        "characterName": {
+          "type": "string",
+          "description": "Character display name (1 to 40 characters)."
+        },
+        "placement": {
+          "type": "integer",
+          "description": "Final placement out of 50 players (1 to 50)."
+        },
+        "kills": {
+          "type": "integer",
+          "description": "Number of eliminations scored in the match (0 to 49)."
+        },
+        "damageDealt": {
+          "type": "integer",
+          "description": "Total damage dealt during the match (0 to 50000)."
+        },
+        "coinsEarned": {
+          "type": "integer",
+          "description": "Total Free Coins collected and awarded in the match (0 to 10000)."
+        },
+        "survivalSeconds": {
+          "type": "integer",
+          "description": "Duration survived in seconds (0 to 3600)."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "True if the player achieved #1 victory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when match ended (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "characterId",
+        "characterName",
+        "placement",
+        "kills",
+        "damageDealt",
+        "coinsEarned",
+        "survivalSeconds",
+        "victory",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Per-user Battle Royale India profile, coin wallet, unlocked characters, and career stats."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "User-scoped immutable history of completed 50-player Battle Royale matches."
+    }
+  }
+}
